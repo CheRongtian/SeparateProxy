@@ -628,9 +628,9 @@ final class SingBoxConfigurationTests: XCTestCase {
         let runtimeHostnames = Set(configuration.route.rules.flatMap { $0.domains ?? [] })
 
         XCTAssertEqual(customHostnames.count, 100)
-        XCTAssertEqual(effective.count, 119)
+        XCTAssertEqual(effective.count, 120)
         XCTAssertEqual(runtimeHostnames, Set(effective))
-        XCTAssertEqual(runtimeHostnames.count, 119)
+        XCTAssertEqual(runtimeHostnames.count, 120)
     }
 
     func testChatGPTRulesDisappearWhenTheirOnlyCustomHostnameIsRemoved() throws {
@@ -828,7 +828,7 @@ final class SingBoxConfigurationTests: XCTestCase {
             proxyWebsiteHostnames: effective
         )
 
-        XCTAssertEqual(configuration.route.rules.count, 1 + 3 + (15 * 2) + 1)
+        XCTAssertEqual(configuration.route.rules.count, 1 + 3 + (16 * 2) + 1)
         assertChromeIPv6CompatibilityRule(configuration.route.rules[0])
         assertChromeSniffRule(
             configuration.route.rules[1],
@@ -886,7 +886,7 @@ final class SingBoxConfigurationTests: XCTestCase {
             $0.domains == ["accounts.google.com"]
         }
 
-        XCTAssertEqual(effective.count, 11)
+        XCTAssertEqual(effective.count, 16)
         XCTAssertEqual(accountRules.count, 2)
         XCTAssertEqual(accountRules.map(\.destinationPort), [80, 443])
     }

@@ -127,8 +127,8 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
         )
     }
 
-    func testGoogleWebsiteRoutingContainsExactlyTheFrozenFifteenExactHostnames() throws {
-        XCTAssertEqual(GoogleWebsiteRouting.hostnames.count, 15)
+    func testGoogleWebsiteRoutingContainsExactlyTheFrozenSixteenExactHostnames() throws {
+        XCTAssertEqual(GoogleWebsiteRouting.hostnames.count, 16)
         XCTAssertEqual(Set(GoogleWebsiteRouting.hostnames), Set([
             "google.com",
             "www.google.com",
@@ -141,6 +141,7 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
             "gemini.google.com",
             "jnn-pa.googleapis.com",
             "www.googleapis.com",
+            "push.clients6.google.com",
             "geminiweb-pa.clients6.google.com",
             "www.gstatic.com",
             "gemini.gstatic.com",
@@ -200,7 +201,7 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
         XCTAssertEqual(effective.filter { $0 == "accounts.google.com" }.count, 1)
     }
 
-    func testGoogleWebsiteRoutingAcceptsOneHundredCustomPlusFifteenBuiltIn() throws {
+    func testGoogleWebsiteRoutingAcceptsOneHundredCustomPlusSixteenBuiltIn() throws {
         let customHostnames = (0..<100).map { "host\($0).example" }
         let effective = try ChromeWebsiteRouting.effectiveHostnames(
             customHostnames: customHostnames,
@@ -208,7 +209,7 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
             chatGPTIsEnabled: false
         )
 
-        XCTAssertEqual(effective.count, 115)
+        XCTAssertEqual(effective.count, 116)
         XCTAssertEqual(
             try ProxyWebsiteHostnameNormalizer.validateEffectiveNormalizedList(effective),
             effective
@@ -229,14 +230,14 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
         }
     }
 
-    func testEffectiveListAcceptsOneHundredNineteenAndRejectsOneHundredTwenty() throws {
-        let accepted = (0..<119).map { "host\($0).example" }
+    func testEffectiveListAcceptsOneHundredTwentyAndRejectsOneHundredTwentyOne() throws {
+        let accepted = (0..<120).map { "host\($0).example" }
         XCTAssertEqual(
             try ProxyWebsiteHostnameNormalizer.validateEffectiveNormalizedList(accepted),
             accepted.sorted()
         )
 
-        let rejected = (0..<120).map { "host\($0).example" }
+        let rejected = (0..<121).map { "host\($0).example" }
         XCTAssertThrowsError(
             try ProxyWebsiteHostnameNormalizer.validateEffectiveNormalizedList(rejected)
         ) { error in
@@ -366,7 +367,7 @@ final class ProxyWebsiteHostnameTests: XCTestCase {
                 + GoogleWebsiteRouting.hostnames.count
                 + ChatGPTWebsiteRouting.hostnames.count
         )
-        XCTAssertEqual(effective.count, 119)
+        XCTAssertEqual(effective.count, 120)
     }
 
     func testChatGPTSwitchRequiresHostnameVisibilityOnlyWhenChromeIsSelected() {

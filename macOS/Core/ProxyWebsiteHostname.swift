@@ -74,6 +74,7 @@ public enum GoogleWebsiteRouting {
         "gemini.google.com",
         "jnn-pa.googleapis.com",
         "www.googleapis.com",
+        "push.clients6.google.com",
     ] + verifiedGeminiHostnames
 
     public static func migratePromotedGeminiHostnames(

@@ -40,7 +40,7 @@ The macOS app provides:
 
 - a SwiftUI interface;
 - Google Chrome discovery through Launch Services;
-- an independent Google Website Routing option for 15 curated exact hostnames;
+- an independent Google Website Routing option for 16 curated exact hostnames;
 - an independent ChatGPT Website Routing option for 4 fixed exact hostnames;
 - up to 100 user-configured exact Proxy Website hostnames;
 - active OpenAI Codex VS Code extension discovery through VS Code metadata;
@@ -157,7 +157,7 @@ Selecting Chrome enables Website Routing. It no longer sends all Chrome traffic 
 
 The Google and ChatGPT selections are persisted independently and never write their built-in hostnames into the Custom Websites list. Before Start, the app merges enabled built-in hosts with Custom Websites, deduplicates them, and applies deterministic sorting. The existing XPC hostname-array field carries only that effective list, so the privileged helper and configuration builder contain no product-specific Google or ChatGPT routing branch.
 
-The built-in Google option targets these 15 exact hostnames:
+The built-in Google option targets these 16 exact hostnames:
 
 ```text
 google.com
@@ -171,13 +171,16 @@ accounts.google.com
 gemini.google.com
 jnn-pa.googleapis.com
 www.googleapis.com
+push.clients6.google.com
 geminiweb-pa.clients6.google.com
 www.gstatic.com
 gemini.gstatic.com
 waa-pa.clients6.google.com
 ```
 
-The original first nine cover core or entry workflows for Google Search, Drive, Account/OAuth, and Gemini. `jnn-pa.googleapis.com` and `www.googleapis.com` are narrowly scoped compatibility candidates supported by static/official evidence. The final four Gemini hostnames were first added to Custom Websites and then verified together through actual Gemini use after restarting SeparateProxy. The 15-host set remains exact and does not represent all Google traffic; it excludes YouTube, Meet media, general Google Cloud traffic, Firebase, App Engine, ads, analytics, Chrome update, and Safe Browsing.
+The original first nine cover core or entry workflows for Google Search, Drive, Account/OAuth, and Gemini. `jnn-pa.googleapis.com` and `www.googleapis.com` are narrowly scoped compatibility candidates supported by static/official evidence. The final four Gemini hostnames were first added to Custom Websites and then verified together through actual Gemini use after restarting SeparateProxy. The 16-host set remains exact and does not represent all Google traffic; it excludes YouTube, Meet media, general Google Cloud traffic, Firebase, App Engine, ads, analytics, Chrome update, and Safe Browsing.
+
+`push.clients6.google.com` adds the Gemini Web resumable-upload endpoint identified by [Digital Arts' service catalog](https://www.daj.jp/bs/dlp-services/) and [Gemini Nexus's upload implementation](https://github.com/alitrack/gemini-nexus/blob/main/services/upload.js). It uses the existing exact-host rules; manual post-change upload validation is pending. The alternative endpoint `content-push.googleapis.com` is not included in this collection.
 
 The built-in ChatGPT option targets these 4 exact hostnames:
 
@@ -227,7 +230,7 @@ For selected exact ChatGPT hostnames on port 443, `udp_domain_nat` enables the s
 
 With Google and ChatGPT disabled and an empty Custom Websites list, only the browser-wide Chrome IPv6 compatibility rule is generated. No Chrome TLS, QUIC, HTTP, or website-route rules are generated. Chrome IPv4 traffic therefore reaches `final: direct`, and Website Routing does not require ECH to be disabled. Either built-in option or a non-empty Custom Websites list activates the same existing sniff and exact-host route shape and requires the existing ECH visibility condition. Secure DNS is not a Website Routing prerequisite.
 
-Custom Websites retains its 100-host product limit. The 15 Google and 4 ChatGPT built-in hostnames do not consume that quota. The effective-list limit is derived from those collections and is currently 119. A Custom entry that duplicates either built-in collection produces one route pair through the existing deduplication behavior.
+Custom Websites retains its 100-host product limit. The 16 Google and 4 ChatGPT built-in hostnames do not consume that quota. The effective-list limit is derived from those collections and is currently 120. A Custom entry that duplicates either built-in collection produces one route pair through the existing deduplication behavior.
 
 This update performs a one-time cleanup for the four newly promoted Gemini hostnames. When Google Website Routing is enabled during startup or enabled later in the UI, matching entries are removed from Custom Websites because the built-in Google collection now supplies them. While Google remains disabled, the Custom entries stay in place so their existing routing behavior is preserved. The completion marker prevents later manual Custom Websites changes from being removed again.
 
@@ -933,7 +936,7 @@ When replacing a build containing an updated helper or sing-box:
 
 The current app has no **Replace Helper** or **Disable Helper** action, no unregister flow, and no automatic helper-binary version replacement workflow. First installation continues to use steps 10–12 above; the System Settings disable-and-replace sequence applies to updates that contain a changed helper or bundled sing-box.
 
-The shared effective Website Routing limit is now 119. Older helpers may contain the 111-, 114- or 115-host validator and can reject a new app request that uses the full combined capacity. Follow the disable-and-replace sequence above so the app, helper and embedded kernel are updated together. The new `udp_domain_nat` option also requires the patched kernel; an original 1.13.21 kernel cannot validate a new ChatGPT configuration containing that option.
+The shared effective Website Routing limit is now 120. Older helpers may contain the 111-, 114-, 115- or 119-host validator and can reject a new app request that uses the full combined capacity. Follow the disable-and-replace sequence above so the app, helper and embedded kernel are updated together. The new `udp_domain_nat` option also requires the patched kernel; an original 1.13.21 kernel cannot validate a new ChatGPT configuration containing that option.
 
 ## Tests
 
@@ -950,7 +953,7 @@ xcodebuild \
   test
 ```
 
-They cover Outline parsing, Custom Website normalization and its 100-host limit, the frozen Google and ChatGPT sets, the derived effective 119-host limit, all built-in switch combinations, merge and deduplication, one-time ChatGPT migration and interruption recovery, ECH activation combinations, exact Chrome website destination recovery, unchanged Codex/Git/Docker ordering, exact Codex matching, Codex discovery/validation, active Apple/Xcode Git discovery and helper validation, exact Git HTTPS/443 rules, separate Docker backend and bundled-CLI discovery capabilities, exact Docker Hub HTTPS rules and exclusions, the Kubernetes official-registry exact catalog, shared Docker/Kubernetes/Container Registries backend sniffing, Kubernetes registry exclusions, exact `gcr.io` scope and exclusions, synthetic Docker-backed target combinations, default-prefix Homebrew discovery, exact Homebrew curl routes and exclusions, scoped Homebrew self-update Git rules, Git/Homebrew combinations, signing requirements, synthetic sing-box checks, active configuration identity reuse/restart, post-launch metadata persistence failure, helper-owned unresolved in-memory process handling, exit confirmation against the exact `Process` lifetime, identity mismatch not being accepted as confirmed exit, prevention of a second launch while exit remains unconfirmed, cleanup only after confirmed exit, secure runtime-file negative cases and digest metadata, legacy Chrome DNS migration, independent DNS/ECH safety and restoration, managed ECH policy behavior, traffic snapshot validation, fixed XPC fields, and monotonic rate/reset handling.
+They cover Outline parsing, Custom Website normalization and its 100-host limit, the frozen Google and ChatGPT sets, the derived effective 120-host limit, all built-in switch combinations, merge and deduplication, one-time ChatGPT migration and interruption recovery, ECH activation combinations, exact Chrome website destination recovery, unchanged Codex/Git/Docker ordering, exact Codex matching, Codex discovery/validation, active Apple/Xcode Git discovery and helper validation, exact Git HTTPS/443 rules, separate Docker backend and bundled-CLI discovery capabilities, exact Docker Hub HTTPS rules and exclusions, the Kubernetes official-registry exact catalog, shared Docker/Kubernetes/Container Registries backend sniffing, Kubernetes registry exclusions, exact `gcr.io` scope and exclusions, synthetic Docker-backed target combinations, default-prefix Homebrew discovery, exact Homebrew curl routes and exclusions, scoped Homebrew self-update Git rules, Git/Homebrew combinations, signing requirements, synthetic sing-box checks, active configuration identity reuse/restart, post-launch metadata persistence failure, helper-owned unresolved in-memory process handling, exit confirmation against the exact `Process` lifetime, identity mismatch not being accepted as confirmed exit, prevention of a second launch while exit remains unconfirmed, cleanup only after confirmed exit, secure runtime-file negative cases and digest metadata, legacy Chrome DNS migration, independent DNS/ECH safety and restoration, managed ECH policy behavior, traffic snapshot validation, fixed XPC fields, and monotonic rate/reset handling.
 
 This command does not run upstream sing-box Go tests.
 
