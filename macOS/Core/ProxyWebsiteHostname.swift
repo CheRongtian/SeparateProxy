@@ -75,6 +75,11 @@ public enum GoogleWebsiteRouting {
         "jnn-pa.googleapis.com",
         "www.googleapis.com",
         "push.clients6.google.com",
+        "aistudio.google.com",
+        "alkalimakersuite-pa.clients6.google.com",
+        "content.googleapis.com",
+        "clients6.google.com",
+        "apis.google.com",
     ] + verifiedGeminiHostnames
 
     public static func migratePromotedGeminiHostnames(
